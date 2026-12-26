@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zwei Stunden. Und dann? · Schwimmen in Nürnberg</title>
+<meta name="description" content="Die Schwimmbadpreise im Langwasserbad und Südstadtbad für 2026 und 2027 im Vergleich. Mit Rechenweg, Quellen und lokalem Prozentcheck.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<style>/*THEME*/</style>
+</head>
+<body>
+<a href="#inhalt" class="skip">Zum Inhalt</a>
+<div class="page">
+<header>
+  <a class="wordmark" href="#besuch" aria-label="Beckenrand · zum Badbesuch"><svg viewBox="0 0 42 39" width="36" height="36" aria-hidden="true"><path d="M7 25V10q0-12 9-5M23 25V10q0-12 9-5M7 14H23M7 21H23" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M1 27q5-4 10 0t10 0t10 0t10 0M1 34q5-4 10 0t10 0t10 0t10 0" fill="none" stroke="#027288" stroke-width="3"/></svg>Beckenrand</a>
+  <nav aria-label="Ansicht"><a href="#besuch" id="readerNav" aria-current="page">Badbesuch</a><a href="#redaktion" id="editorNav">Redaktion</a></nav>
+</header>
+<noscript>Für den interaktiven Vergleich ist JavaScript nötig. Alle Berechnungen laufen lokal.</noscript>
+<main id="inhalt">
+<section id="besuch" aria-label="Tarife im Vergleich">
+  <div class="hero"><div>
+    <p class="kicker">Nürnberg <i></i> Schwimmbäder <i></i> Januar 2027</p>
+    <h1>Zwei Stunden.<br><em>Und dann?</em></h1>
+    <p class="lead">Im Langwasserbad und im Südstadtbad ändern sich die Preise. Wer länger bleibt als gebucht, rutscht ab Januar direkt in die nächste Tarifstufe.</p>
+  </div><div class="art"><!--CLOCK--></div></div>
+  <section class="sheet" aria-label="Badbesuch durchrechnen">
+    <div class="controls">
+      <fieldset><legend>Wer geht schwimmen?</legend>
+      <label><input type="radio" name="who" value="0"><span>1 Erwachsener</span></label>
+      <label><input type="radio" name="who" value="1"><span>1 Erwachsener + 2 Kinder</span></label>
+      <label><input type="radio" name="who" value="2" checked><span>2 Erwachsene + 2 Kinder</span></label>
+      <p class="help">Vollzahler, Kinder 8 und 12 Jahre. Ohne Sauna.</p>
+      </fieldset>
+      <fieldset><legend>Welche Karte?</legend><div class="timing">
+        <label><input type="radio" name="length" value="0" checked><span>2 Std.</span></label>
+        <label><input type="radio" name="length" value="1"><span>4 Std.</span></label>
+        <label><input type="radio" name="length" value="2"><span>Tag</span></label>
+      </div>
+      <label class="extra"><input type="checkbox" id="extra" checked><span>Erste halbe Stunde extra</span></label>
+      <p class="help" id="description">Mit berechneter Nachzahlung.</p>
+      </fieldset>
+    </div>
+    <div class="output">
+      <div role="status" aria-atomic="true" class="sr" id="live"></div>
+      <div class="eyebrow"><h2>Gesamtpreis pro Besuch</h2><span id="what"></span></div>
+      <div class="lanes">
+        <div class="row"><strong>2026</strong><div class="track" aria-hidden="true"><span id="aBar"></span></div><b id="aValue"></b></div>
+        <div class="row"><strong>2027</strong><div class="track" aria-hidden="true"><span id="bBar"></span></div><b id="bValue"></b></div>
+      </div>
+      <div class="result"><p id="diff"></p><p id="increment"></p></div>
+      <div id="sum"><p><b>2026</b> <span id="aTerms"></span></p><p><b>2027</b> <span id="bTerms"></span></p></div>
+      <p class="help" id="caveat"></p>
+    </div>
+  </section>
+  <section class="subblock" id="all">
+    <p class="kicker small">Alle fünf Varianten</p>
+    <div class="heading"><h2 id="household"></h2><button class="textbutton" data-print>Drucken / PDF</button></div>
+    <div id="rows"></div>
+    <p class="fine" id="guide"></p>
+    <a class="next" href="#redaktion">Rechnung prüfen und WordPress-Tabelle erstellen <span aria-hidden="true">→</span></a>
+  </section>
+</section>
+<section id="redaktion" hidden aria-label="Redaktionswerkzeug">
+  <div class="intro">
+    <p class="kicker">Werkzeug <i></i> Ohne Upload</p>
+    <h1>Stimmt der <em>Prozentsatz?</em></h1>
+    <p class="lead">Der Check rechnet jede Zeile nach. Er vergleicht den veröffentlichten Wert mit der Änderung der angezeigten Eurobeträge. Eine Abweichung ist ein Anlass zum Nachfragen.</p>
+  </div>
+  <div class="edit-grid">
+    <section class="dataarea">
+      <div class="heading"><h2>Preiszeilen</h2><button class="textbutton" id="reset">Beispiel laden</button></div>
+      <p id="hint">Semikolon, Dezimalkomma, maximal 150 Zeilen. Du kannst die Werte ersetzen. Der Badvergleich bleibt unverändert.</p>
+      <label for="csv" class="sr">Preistabelle zur Prüfung</label><textarea rows="7" id="csv" spellcheck="false" aria-describedby="hint"></textarea>
+      <div class="tools"><button id="review">Neu prüfen</button><button class="textbutton" id="example">Beispiel als CSV</button></div>
+    </section>
+    <div class="findings"><p class="kicker" id="countLabel">Prüfung</p><p id="count" aria-live="polite"></p><div id="alerts"></div><p id="method"></p></div>
+  </div>
+  <section class="subblock results"><div class="heading"><h2 id="sourceTitle"></h2><button class="textbutton" id="printEditor" data-print>Drucken / PDF</button></div>
+    <div id="checked"></div>
+    <p class="fine" id="editorNote"></p>
+  </section>
+  <section class="subblock wp" id="export">
+    <p class="kicker">Zum Einbetten</p>
+    <h2>Badvergleich für WordPress</h2>
+    <p>Die Auswahl im <a href="#besuch">Badbesuch</a> bestimmt den Haushalt. Der Export enthält ausschließlich die fünf Preisbeispiele aus den festen Tarifen, inklusive Quellen und Annahmen. Eingefügte Prüfdaten bleiben außen vor.</p>
+    <details id="preview"><summary>Tabellenvorschau prüfen</summary><div id="snippetView"></div></details>
+    <p class="fine">Nach redaktioneller Prüfung in einen Block „Individuelles HTML“ einfügen. Die Vorschau im eigenen Theme kontrollieren. Diese Seite überträgt und veröffentlicht nichts.</p>
+    <div class="tools"><button id="download" disabled>HTML herunterladen</button><button class="textbutton" id="copy" disabled>HTML kopieren</button></div>
+    <p id="saved" role="status">Für den Export zuerst die Vorschau öffnen.</p>
+    <textarea id="manual" hidden readonly aria-label="HTML zum Kopieren"></textarea>
+  </section>
+</section>
+<section id="references">
+  <details id="links"><summary>Quellen, Stichtag und Grenzen</summary>
+    <p>Recherche vom 26. Dezember 2026. Für Januar gelten die veröffentlichten Tarife ab 1. Januar 2027. Keine Live-Auskunft über Öffnungszeiten oder Kassenabläufe. Ausgenommen sind Ermäßigungen im Beispielhaushalt, Mehrfachkarten, Sauna, Pfand und weitere Sonderregeln.</p>
+    <ol><!--SOURCES--></ol>
+    <p>Für die Jahrgänge werden die Beträge verglichen, nicht die Berechtigung aller Altersgruppen. Der Kindertarif galt 2026 für 6 bis 17 Jahre und gilt 2027 für 4 bis 15 Jahre.</p>
+    <button class="textbutton" id="rates">Feste Tarife als CSV laden</button>
+  </details>
+</section>
+</main>
+<footer><span>Unabhängige Arbeitsprobe · mit OpenAI Codex entwickelt</span><details><summary>Schriften</summary><pre><!--LICENSE--></pre></details></footer>
+</div>
+<script>/*CORE*/</script>
+<script>/*DATA*/
+/*UI*/</script>
+</body></html>
