@@ -1,0 +1,52 @@
+{
+  "2026": {
+    "url": "https://www.vbb.de/fileadmin/user_upload/VBB/Dokumente/Tickets-Abonnements/vbb-tarifbroschuere.pdf",
+    "page": 145,
+    "sha256": "d422c16668b095fdf27b583aa57eaeb68f89221842437ec20e185e23602fdde9",
+    "fares": {
+      "BE": {
+        "code": "B1",
+        "single": 400,
+        "four": 1240,
+        "day": 1120
+      },
+      "P": {
+        "code": "P1",
+        "single": 300,
+        "four": 960,
+        "day": 630
+      },
+      "BCF": {
+        "code": "S/V/C1",
+        "single": 270,
+        "four": 920,
+        "day": 560
+      }
+    }
+  },
+  "2027": {
+    "url": "https://www.vbb.de/fileadmin/user_upload/VBB/Dokumente/Tickets-Abonnements/vbb-tarifbroschuere_01.01.2027.pdf",
+    "page": 159,
+    "sha256": "730a8f4a768ed30c8df6ec6b56365c69b423879d55de01d3171a9cada31d0e3a",
+    "fares": {
+      "BE": {
+        "code": "B1",
+        "single": 400,
+        "four": 1320,
+        "day": 1150
+      },
+      "P": {
+        "code": "P1",
+        "single": 310,
+        "four": 1000,
+        "day": 660
+      },
+      "BCF": {
+        "code": "S/V/C1",
+        "single": 270,
+        "four": 920,
+        "day": 590
+      }
+    }
+  }
+}

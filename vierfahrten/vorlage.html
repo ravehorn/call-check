@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Vier Fahrten. Ein Tag? · Tarife im Vergleich</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f6f5f0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<a id="skip" href="#planner" data-t="jump"></a>
+<header><div class="wrap top">
+  <div class="logo"><svg width="35" height="35" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="8" fill="#192058"/><path d="M7 10H30M12 18H27M9 26H24" stroke="white" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="26" r="4.3" fill="#ffb535"/></svg>Taktprobe</div>
+  <div role="group" class="lang" data-label="language"><button id="de" lang="de" aria-label="DE · Deutsch">DE</button><button id="en" lang="en" aria-label="EN · English">EN</button></div>
+</div></header>
+<noscript>Für die interaktive Rechnung bitte JavaScript einschalten. Enable JavaScript for the interactive comparison.</noscript>
+<main class="wrap">
+<p id="alert" role="alert" hidden></p>
+<section class="hero">
+  <div class="story">
+    <p class="meta"><span class="dot"></span><span data-t="edition"></span></p>
+    <h1><span data-t="lead1"></span><br><span class="alt" data-t="lead2"></span></h1>
+    <p class="dek" data-t="sub"></p>
+    <div role="group" data-label="exampleName" class="choices"><button id="together" data-t="exampleA"></button><button id="later" data-t="exampleB"></button></div>
+  </div>
+  <div class="ticket-holder">
+    <div class="ticket">
+      <div class="wide">
+        <div class="ticket-head"><span id="ticketCity"></span><span class="square">AB</span><span class="yr">2027</span></div>
+        <div class="tl" data-t="badge"></div>
+        <div id="amount"></div>
+        <div id="kind"></div>
+        <div class="compare"><span data-t="old"></span> <strong id="previous"></strong><span id="delta"></span></div>
+        <span class="cuts" aria-hidden="true"></span>
+      </div>
+      <div class="stub" aria-hidden="true">
+        <svg viewBox="0 0 43 50" width="36" height="40"><g fill="currentColor"><rect x="4" y="6" width="35" height="34" rx="8"/><rect x="18" y="2" width="8" height="8" rx="1"/><path d="M14 37L5 49H11L20 37H23L32 49H38L29 37Z"/></g><g fill="#ffc346"><rect x="9" y="13" width="25" height="12" rx="2"/><circle cx="13" cy="32" r="2"/><circle cx="30" cy="32" r="2"/></g></svg>
+        <div id="punches"></div>
+        <div class="code"></div>
+      </div>
+    </div>
+    <p class="stamp" data-t="stamp"></p>
+  </div>
+</section>
+<div class="selection">
+  <label for="city" data-t="city"></label>
+  <div class="select"><select id="city">
+    <option value="BE">Berlin AB</option><option value="P">Potsdam AB</option><option value="CB">Cottbus AB</option><option value="FF">Frankfurt (Oder) AB</option><option value="BRB">Brandenburg an der Havel AB</option>
+  </select><span aria-hidden="true">⌄</span></div>
+  <p data-t="fareNote"></p>
+</div>
+<section class="desk">
+  <div id="planner" tabindex="-1">
+    <div class="pl-head"><h2 data-t="navHeading"></h2><button id="reset" title="Reset"><svg width="17" height="17" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3v5h5M3 8a7 7 0 1 1 1 7"/></svg><span></span></button></div>
+    <p class="helper" data-t="help" id="how"></p>
+    <div id="schedule" role="group" data-label="calTitle" aria-describedby="how"></div>
+    <div class="active"><span id="focusnr"></span><span id="focused"></span><span id="slotinfo"></span></div>
+  </div>
+  <div id="prices">
+    <h2 data-t="pricesHeading"></h2>
+    <p class="helper" id="horizon"></p>
+    <div id="alternatives"></div>
+    <div id="saving"></div>
+    <div id="recap"></div>
+  </div>
+</section>
+<div id="live" role="status" aria-atomic="true" class="sr"></div>
+<section id="compareAll">
+  <h2 data-t="regionsTitle"></h2><p data-t="checker" class="annotation"></p>
+  <div id="summary"></div>
+  <div class="actions">
+    <button id="share" data-t="link"></button><button data-t="download" id="download"></button><button data-t="print" id="print"></button>
+    <span role="status" id="copymsg"></span>
+  </div>
+  <div class="fallback" hidden><label for="url" data-t="fallback"></label><input id="url" readonly></div>
+</section>
+<section class="storynote">
+  <h2 data-t="titleInsight"></h2>
+  <div><p data-t="tip"></p><p data-t="fine" class="annotation"></p></div>
+</section>
+<details id="sources"><summary data-t="sources"></summary>
+  <p data-t="model"></p><p data-t="rules"></p><p data-t="where"></p>
+  <ul id="refs"></ul><div id="inputs"></div><p data-t="reproducible"></p>
+</details>
+<div id="printInfo"><p id="agenda"></p><p data-t="miniExtras"></p><p data-t="rules"></p><span id="paperlinks"></span></div>
+</main>
+<footer class="wrap"><span data-t="footer"></span><details><summary data-t="fonts"></summary><pre><!--OFL--></pre></details></footer>
+<script>/*PLAN*/</script>
+<script>/*DATA*/
+/*RUNTIME*/</script>
+</body></html>
