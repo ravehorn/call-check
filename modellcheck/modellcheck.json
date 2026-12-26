@@ -1,0 +1,99 @@
+{
+  "id": "ModellCheck00001",
+  "name": "Modellcheck · sechs fiktive Produkte",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin"
+  },
+  "nodes": [
+    {
+      "id": "start",
+      "name": "Manuell starten",
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {}
+    },
+    {
+      "id": "source",
+      "name": "Sechs Produktkarten",
+      "position": [
+        260,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function examples() {\n  return [\n    {id:'K07',name:'Feinwaage',title:'KW315SV',copy:'KW315SV36',target:'KW315SV'},\n    {id:'K12',name:'Glaswaage',title:'GL-410',copy:'GL-410',target:'GL-401'},\n    {id:'K03',name:'Kompaktwaage',title:'FW-008',copy:'FW 008',target:'fw008'},\n    {id:'K14',name:'Backwaage',title:'BT-80',copy:'BT-80',target:''},\n    {id:'K09',name:'Briefwaage',title:'BW035',copy:'BW035',target:'BW035'},\n    {id:'K21',name:'Tischwaage',title:'TS600',copy:'TS600S',target:'TS600L'}\n  ];\n}\nreturn examples().map(json=>({json}));"
+      }
+    },
+    {
+      "id": "audit",
+      "name": "Drei Modellfelder abgleichen",
+      "position": [
+        530,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function engine() {\n  const sources = ['title', 'copy', 'target'];\n  const labels = ['Überschrift', 'Testtext', 'Linkziel'];\n  const names = {variant:'Zusatz prüfen',target:'Ziel prüfen',missing:'Angabe fehlt',ambiguous:'Mehrdeutig',\n    exact:'Identisch',style:'Schreibweise',noted:'Belegt',invalid:'Format prüfen',text:'Text prüfen'};\n  const key = value => value.replace(/[ -]/g,'').toUpperCase();\n  function valid(value) {\n    return typeof value === 'string' && value.length <= 48 && /^[a-zA-Z0-9]+(?:[ -][a-zA-Z0-9]+)*$/.test(value)\n      && /[A-Za-z]/.test(value) && /[0-9]/.test(value);\n  }\n  function base(row) {\n    const values = sources.map(field=>row[field]);\n    const absent = values.flatMap((v,i)=>v==null || (typeof v==='string' && !v.trim()) ? [labels[i]]:[]);\n    if (absent.length) return ['missing',absent.join(', ')+' ohne Modellcode. Im Quellexport nachsehen. Die Erreichbarkeit des Links bleibt offen.'];\n    if (!values.every(valid)) return ['invalid','Mindestens ein Wert passt nicht zum vereinbarten Format. Bitte den vollständigen Modellcode prüfen.'];\n    const [a,b,c] = values.map(key);\n    if (a===b && b===c) return new Set(values).size===1\n      ? ['exact','In allen drei Feldern steht derselbe Modellcode. Das sagt nichts über Preis oder Lieferbarkeit aus.']\n      : ['style','Nach dem Vergleich ohne Leerzeichen und Bindestriche und in Großbuchstaben stimmen alle Zeichen überein. Originalwerte bleiben erhalten.'];\n    if (a===b) return ['target','Überschrift und Testtext stimmen überein. Der Export nennt für das Linkziel ein anderes Modell. Artikelzuordnung prüfen.'];\n    if (a===c && b.startsWith(a)) return ['variant','Der Testtext endet zusätzlich auf „'+b.slice(a.length)+'“. Das kann eine Variante oder eine längere Artikelnummer sein. Herstellerangabe prüfen.'];\n    if (a===c) return ['text','Der Testtext weicht von beiden anderen Feldern ab. Mit der Originalquelle abgleichen.'];\n    return ['ambiguous','Mehr als eine Zuordnung ist möglich. Weder eine Mehrheit noch eine ähnliche Schreibweise belegt die richtige Variante.'];\n  }\n  function evidence(row) {\n    const [code] = base(row);\n    if (code!=='variant') throw new TypeError('Kein eindeutiger Zusatz');\n    return {id:row.id, name:row.name, values:sources.map(field=>row[field]), source:'Fiktives Datenblatt · '+row.id};\n  }\n  function audit(rows, approvals=[]) {\n    const ids = new Set();\n    return rows.map(row=>{\n      if (!row || typeof row.id!=='string' || !/^[A-Z][A-Z0-9-]{0,20}$/.test(row.id) || ids.has(row.id)) throw new TypeError('Fehlende oder doppelte Zeilen-ID');\n      ids.add(row.id);\n      if (typeof row.name!=='string' || !row.name.trim() || row.name.length>64) throw new TypeError('Produktname prüfen');\n      let [state,reason]=base(row);\n      const note=state==='variant' && approvals.find(e=>e && e.id===row.id && e.name===row.name && Array.isArray(e.values) &&\n        e.values.length===3 && sources.every((s,i)=>row[s]===e.values[i]) && typeof e.source==='string' && e.source.trim().length);\n      if (note) {\n        state='noted';\n        reason='Die Redaktion hat beide Bezeichnungen für diese Zeile mit einem Beleg verknüpft. Ändert sich einer der drei Werte, gilt der Beleg nicht mehr.';\n      }\n      return {id:row.id,name:row.name,title:row.title,copy:row.copy,target:row.target,state,\n        label:names[state],reason,source:note ? note.source : '',review:!['exact','style','noted'].includes(state)};\n    });\n  }\n  function csv(audited) {\n    // All values quoted, protect against formulas and avoid multiline cells.\n    const wrap=v=>{\n      let value=String(v??'').replace(/[\\x00-\\x1f\\x7f]/g,' ');\n      if (/^[\\s\\u200B\\u200C\\u200D]*[=+@\\-＝＋＠－]/u.test(value)) value=\"'\"+value;\n      return '\"'+value.replace(/\"/g,'\"\"')+'\"';\n    };\n    return '\\ufeff'+[['ID','Produkt','Überschrift','Testtext','Zielmodell','Prüfen','Befund','Hinweis','Beleg'],\n      ...audited.map(r=>[r.id,r.name,r.title,r.copy,r.target,r.review?'ja':'nein',r.label,r.reason,r.source])]\n      .map(row=>row.map(wrap).join(';')).join('\\r\\n')+'\\r\\n';\n  }\n  return {audit,csv,evidence,key,labels,sources};\n}\nreturn engine().audit($input.all().map(i=>i.json)).map(json=>({json}));"
+      }
+    },
+    {
+      "id": "verify",
+      "name": "Vier offene Fälle bestätigen",
+      "position": [
+        845,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const input = $input.all();\nconst states = input.map(r=>r.json.state);\nif(states.join(',') !== 'variant,target,style,missing,exact,ambiguous' || input.filter(r=>r.json.review).length!==4)\n  throw Error('Das Prüfergebnis weicht von den Testdaten ab.');\nreturn input;"
+      }
+    }
+  ],
+  "connections": {
+    "Manuell starten": {
+      "main": [
+        [
+          {
+            "node": "Sechs Produktkarten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sechs Produktkarten": {
+      "main": [
+        [
+          {
+            "node": "Drei Modellfelder abgleichen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Drei Modellfelder abgleichen": {
+      "main": [
+        [
+          {
+            "node": "Vier offene Fälle bestätigen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

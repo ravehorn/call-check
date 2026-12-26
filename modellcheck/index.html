@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Modellnummern im Vergleich prüfen. Eine interaktive Arbeitsprobe mit sechs fiktiven Produkten und n8n-Export.">
+<title>Modellcheck · Produktdaten vergleichen</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172941;--muted:#586878;--paper:#f6f7fa;--line:#d8dfe6;--teal:#086454;--blue:#234d99;--burnt:#a73b17;--warn:#fde6cc;--safe:#dbf3eb}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+main,header,footer{width:min(1112px,91vw);margin-inline:auto}
+a{color:inherit;text-underline-offset:3px}
+a:hover{color:var(--blue)}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button{border:none;background:none;padding:0}
+button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #1971d4;outline-offset:3px}
+svg{display:block;flex-shrink:0}
+header,footer,.brand,.links,.toolbar,.stats,.tagrow,.field,.controls,.headtext,.row,.aux,.scorenote{display:flex;align-items:center}
+header,footer,.toolbar,.field,.headtext,.controls{justify-content:space-between}
+header{height:74px;border-bottom:1px solid var(--line);font-size:14px}
+.brand{font-size:19px;font-weight:770;letter-spacing:-.7px;gap:10px}
+.brand svg{height:32px;width:32px}
+.links,.aux{gap:20px}
+.links a,.aux button{display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-weight:600}
+.links a:hover,.aux button:hover{text-decoration:underline}
+.links a:first-child{color:var(--muted)}
+.hero{padding:38px 0 29px}
+h1,h2,p{margin:0}
+h1{font:500 clamp(39px,4.35vw,62px)/1.07 Georgia,"Times New Roman",serif;letter-spacing:-.052em;text-wrap:balance}
+h1 em{font-weight:400;color:var(--blue)}
+.hero p{margin:12px 0 0;color:var(--muted);max-width:730px;text-wrap:pretty}
+.toolbar{gap:10px;margin-bottom:12px}
+.stats{gap:12px;font-size:14px;font-weight:650}
+.stat{display:flex;gap:4px}
+.stats strong{font-variant-numeric:tabular-nums}
+.stats .caution{color:var(--burnt)}
+.stats .neutral{color:var(--muted);font-weight:500}
+.sep{width:3px;height:3px;border-radius:50%;background:#697886}
+.aux{font-size:14px}
+.aux button:first-child{color:var(--muted)}
+.panel{display:grid;grid-template-columns:31% 1fr;border:1px solid #d5dce3;border-radius:16px;background:white;box-shadow:0 6px 21px #24364e06;overflow:hidden}
+.queue{background:#fcfdff;border-right:1px solid var(--line)}
+.row{gap:13px;width:100%;text-align:left;padding:17px 19px;min-height:77px;position:relative}
+.row + .row{border-top:1px solid #e6eaed}
+.row:hover{background:#f0f3f8}
+.row[aria-pressed=true]{background:#e8effb;box-shadow:inset 4px 0 var(--blue)}
+.row:focus-visible{outline-offset:-4px}
+.ord,.tech,code{font:500 13px/1.32 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-variant-numeric:tabular-nums}
+.ord{display:grid;place-items:center;flex:none;width:39px;height:39px;border-radius:9px;color:#516174;border:1px solid var(--line);background:#fff;font-size:12px}
+.row[aria-pressed=true] .ord{background:var(--blue);color:white;border-color:var(--blue)}
+.row b{font-size:15px;letter-spacing:-.12px;display:block}
+.row .state{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;margin-top:3px}
+.state:before{content:"";width:6px;height:6px;background:var(--teal);border-radius:50%;flex:none}
+.row.review .state:before{background:#d85f29}
+.row .go{margin-left:auto;color:var(--blue);visibility:hidden}
+.row[aria-pressed=true] .go{visibility:visible}
+article{min-width:0;padding:24px 32px 22px;display:flex;flex-direction:column}
+.headtext{gap:14px;padding-block:0 12px}
+.kicker{text-transform:uppercase;letter-spacing:.115em;font-weight:700;font-size:11px;color:var(--muted)}
+h2{font-size:28px;line-height:1.2;letter-spacing:-1px;margin-block:5px 7px}
+.tagrow{gap:7px}
+.badge{font-size:12px;font-weight:700;line-height:1.3;display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:20px;color:var(--teal);background:var(--safe)}
+.badge.review{background:#ffefd9;color:#a33c12}
+#art{width:127px;max-width:30%;height:auto;transform:rotate(-3deg)}
+.fields{border-block:1px solid var(--line)}
+.field{gap:10px;min-height:50px;padding:8px 0}
+.field+.field{border-top:1px dashed #dfe4ea}
+.field>span{display:flex;align-items:center;gap:9px;color:#43566a;font-size:15px}
+.field>span svg{color:#60758b}
+code{font-size:20px;letter-spacing:.025em;font-weight:580;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+mark{color:#8f2d10;background:#ffd8b1;padding:2px 1px;border-radius:3px}
+code .empty{color:var(--burnt);font:500 15px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.hint{margin-block:18px 17px;font-size:15px;line-height:1.45;max-width:66ch;text-wrap:pretty}
+.hint b{font-weight:680}
+#source{font-size:13px;color:var(--teal);margin-top:5px}
+.controls{margin-top:auto;gap:11px;flex-wrap:wrap}
+.action,.next{display:flex;gap:8px;align-items:center;padding:11px 16px;border-radius:8px;line-height:1.25;font-weight:610;font-size:14px}
+.action{color:white;background:#254e9b}
+.action:hover{background:#163c80}
+.action:disabled{opacity:.5}
+.next{color:#244e99;border:1px solid #d5dee9;background:#fff;margin-left:auto}
+.next:hover{background:#f1f5fb}
+.mobile{display:none}
+details{margin-top:16px;font-size:14px;color:var(--muted)}
+summary{cursor:pointer;line-height:1.6;width:fit-content;font-weight:600;color:#435873}
+details p{max-width:73ch;padding-top:8px}
+footer{padding:20px 0 27px;margin-top:25px;border-top:1px solid var(--line);color:#5d6879;font-size:13px;gap:10px}
+footer a{color:var(--ink)}
+.sr{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+[hidden]{display:none!important}
+@media(min-width:1450px){.hero{padding-block:52px 40px}}
+@media(max-width:925px){
+ .panel{grid-template-columns:33% 1fr}.row{padding-inline:14px;gap:10px}
+ article{padding:23px}.field>span{font-size:14px}code{font-size:18px}
+ .action,.next{font-size:13px;padding:10px 12px}.row .go{display:none}
+}
+@media(max-width:740px){
+ header{height:59px}.brand{font-size:17px;gap:7px}.brand svg{width:26px;height:26px}
+ .links{font-size:13px}.links a:first-child{display:none}
+ .hero{padding-block:25px 20px}.hero p{font-size:14px;max-width:48ch;margin-top:8px}
+ h1{font-size:clamp(33px,7vw,43px);max-width:16ch}
+ .panel{display:block;border-radius:12px}.queue{display:none}.mobile{display:block}
+ .mobile select{appearance:none;display:block;width:100%;background:#e9f0fd;border:none;border-bottom:1px solid #d5e0ef;height:48px;color:#234479;padding:0 40px 0 17px;font-size:15px;font-weight:620}
+ .mobile select:focus-visible{outline-offset:-4px}.mobile{position:relative}.mobile>svg{position:absolute;right:17px;top:15px;color:#234479;pointer-events:none}
+ .toolbar{font-size:13px;margin-bottom:10px}.stats,.aux{font-size:13px;gap:10px}
+ .aux{gap:16px}.aux button,.links a{min-height:35px}
+ .aux button:first-child span,.stat.neutral,.sep{display:none}
+ .field{min-height:46px}.field>span{gap:6px}article{padding:16px 18px 18px}
+ .headtext{padding-bottom:13px}.kicker{font-size:10px}
+ h2{font-size:24px}.badge{font-size:12px}
+ .hint{font-size:14px;margin:14px 0}
+ .controls{gap:10px}.action,.next{min-height:43px;justify-content:center}.action{flex-grow:1}.next{padding-inline:12px}
+ .next span{display:none}.next:only-child span{display:inline}.action[hidden]+.next span{display:inline}
+ .action[hidden]+.next{width:100%}
+ details{font-size:13px}footer{margin-top:18px;align-items:flex-start;flex-direction:column;font-size:12px}
+}
+@media(max-width:370px){
+ header,.brand,.aux,.stats,.links{letter-spacing:-.3px}.links{font-size:12px}
+ .brand{font-size:16px}.aux{gap:10px}article{padding-inline:13px}.action,.next{padding:10px}.action{font-size:13px}
+ code{font-size:16px}.field>span{font-size:13px}.field svg{display:none}h1{font-size:32px}
+}
+@media print{body{background:white}button,.links,.mobile{display:none}header{height:40px}.panel{box-shadow:none}.hero{padding:18px 0}article{break-inside:avoid}footer{font-size:10pt}.row{min-height:64px}details{display:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><svg aria-hidden="true" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#204b94"/><g fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round"><path d="M12 8H8v16h4m8-16h4v16h-4"/><path d="m12 16 3 3 5-6" stroke="#abdacc"/></g></svg>Modellcheck</div>
+ <div class="links"><a href="https://github.com/ravehorn/call-check/tree/main/modellcheck" rel="noreferrer">Quellcode</a><a href="modellcheck.json" download>n8n-Workflow <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 1v12m-5-5 5 5 5-5M3 14v4h14v-4"/></svg></a></div>
+</header>
+<main>
+ <section class="hero"><h1>Ein Produkt, <em>drei Modellcodes?</em></h1>
+ <p>Vergleiche Überschrift, Testtext und Linkziel in sechs fiktiven Produktkarten. Welche Angaben sollte die Redaktion prüfen?</p></section>
+ <div class="toolbar">
+  <div class="stats"><span id="open" class="stat caution"></span><span class="sep"></span><span class="stat neutral">6 Produkte</span></div>
+  <div class="aux"><button type="button" id="reset" title="Beispiel zurücksetzen" aria-label="Beispiel zurücksetzen"><svg width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M3 3v5h5M3.3 7A7.1 7.1 0 1 1 3 12"/></svg><span>Zurücksetzen</span></button>
+   <button id="export" type="button" aria-label="Alle sechs Prüfergebnisse als CSV speichern"><svg width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.55" fill="none" aria-hidden="true"><rect x="2.5" y="3" width="15" height="14" rx="2"/><path d="M3 8h14M3 12.5h14M9 8v9"/></svg>CSV speichern</button>
+  </div>
+ </div>
+ <div class="panel">
+  <nav class="queue" id="queue" aria-label="Produkte auswählen"></nav>
+  <label class="mobile"><span class="sr">Produkt auswählen</span><select id="chooser"></select><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m4 7 6 6 6-6"/></svg></label>
+  <article aria-labelledby="product">
+   <div class="headtext"><div>
+    <div class="kicker" id="group"></div><h2 id="product"></h2>
+    <div class="tagrow"><span id="status" class="badge"></span></div>
+   </div>
+   <svg id="art" viewBox="0 0 160 105" fill="none" aria-hidden="true">
+     <ellipse cx="79" cy="93" rx="66" ry="7" fill="#122d5510"/>
+     <g stroke="#223b62" stroke-width="2" stroke-linejoin="round">
+      <path d="M34 33H122Q131 33 133 43L144 80Q146 91 134 92H23Q13 92 14 82L25 43Q27 33 34 33Z" fill="#a4b8d5"/>
+      <path d="M38 26H119Q128 26 130 36L144 77Q147 86 136 86H23Q12 86 15 77L27 36Q30 26 38 26Z" id="enamel" fill="#d2e0f6"/>
+      <path d="M25 25V31C25 43 48 53 79 53S133 43 133 31V25" fill="#b9c9de"/>
+      <ellipse cx="79" cy="25" rx="54" ry="21" fill="#eaf0f9"/>
+      <ellipse cx="79" cy="25" rx="45" ry="15" fill="#f3f7fa" stroke="#98acc7" stroke-width="1.2"/>
+      <rect x="52" y="61" width="55" height="19" rx="3" fill="#263e58"/>
+      <rect x="55" y="64" width="49" height="13" rx="1.5" fill="#e3efd9" stroke="none"/>
+      <ellipse cx="37" cy="71" rx="6" ry="5" fill="white"/><ellipse cx="122" cy="71" rx="6" ry="5" fill="white"/>
+     </g>
+     <text x="100" y="74" text-anchor="end" font-family="monospace" font-size="10" font-weight="bold" fill="#24394d">0.0 g</text>
+   </svg>
+   </div>
+   <div class="fields">
+    <div class="field"><span><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><path d="M3 7V4h14v3M10 4v13m-4 0h8"/></svg>Überschrift</span><code id="title"></code></div>
+    <div class="field"><span><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h11"/></svg>Testtext</span><code id="copy"></code></div>
+    <div class="field"><span><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><path d="m8 7 3-3a4 4 0 1 1 6 6l-3 3m-2 0-3 3a4 4 0 1 1-6-6l3-3m1 6 6-6"/></svg>Linkziel laut Export</span><code id="target"></code></div>
+   </div>
+   <div class="hint"><p id="reason"></p><p id="source" hidden></p></div>
+   <div class="controls"><button type="button" id="note" class="action"></button>
+    <button type="button" id="next" class="next" aria-label="Nächster offener Fall"><span>Nächster Fall</span><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M1 10h17m-7-7 7 7-7 7"/></svg></button>
+   </div>
+  </article>
+ </div>
+ <p class="sr" id="live" role="status" aria-live="polite"></p>
+ <details><summary>Was prüft der Workflow?</summary>
+  <p>Das Beispiel vergleicht drei bereits erfasste Modellnummern pro Produkt. Das Linkziel stammt aus einer vorliegenden Zuordnung. Es wird keine Händlerseite aufgerufen. Leerzeichen, Bindestriche und Großschreibung werden nur für den Vergleich vereinheitlicht. Ein Abgleich beweist keine Produktidentität.</p>
+  <p>Bei K07 kannst du einen fiktiven Beleg hinterlegen. Er gilt nur für die unveränderte Zeile. Die CSV enthält alle Originalwerte und den jeweiligen Prüfstand. Beim Neuladen beginnt die Demo von vorn.</p>
+  <p>Der manuelle n8n-Workflow prüft dieselben sechs Beispiele ohne Beleg. Kein Login, keine externen Aufrufe und keine Änderungen an einem Shop.</p>
+ </details>
+</main>
+<footer><span>Fiktive Daten · lokal im Browser · mit OpenAI Codex entwickelt</span><a rel="noreferrer" href="https://github.com/ravehorn/call-check/tree/main/modellcheck">Code und Tests ↗</a></footer>
+<script>
+'use strict';
+function engine() {
+  const sources = ['title', 'copy', 'target'];
+  const labels = ['Überschrift', 'Testtext', 'Linkziel'];
+  const names = {variant:'Zusatz prüfen',target:'Ziel prüfen',missing:'Angabe fehlt',ambiguous:'Mehrdeutig',
+    exact:'Identisch',style:'Schreibweise',noted:'Belegt',invalid:'Format prüfen',text:'Text prüfen'};
+  const key = value => value.replace(/[ -]/g,'').toUpperCase();
+  function valid(value) {
+    return typeof value === 'string' && value.length <= 48 && /^[a-zA-Z0-9]+(?:[ -][a-zA-Z0-9]+)*$/.test(value)
+      && /[A-Za-z]/.test(value) && /[0-9]/.test(value);
+  }
+  function base(row) {
+    const values = sources.map(field=>row[field]);
+    const absent = values.flatMap((v,i)=>v==null || (typeof v==='string' && !v.trim()) ? [labels[i]]:[]);
+    if (absent.length) return ['missing',absent.join(', ')+' ohne Modellcode. Im Quellexport nachsehen. Die Erreichbarkeit des Links bleibt offen.'];
+    if (!values.every(valid)) return ['invalid','Mindestens ein Wert passt nicht zum vereinbarten Format. Bitte den vollständigen Modellcode prüfen.'];
+    const [a,b,c] = values.map(key);
+    if (a===b && b===c) return new Set(values).size===1
+      ? ['exact','In allen drei Feldern steht derselbe Modellcode. Das sagt nichts über Preis oder Lieferbarkeit aus.']
+      : ['style','Nach dem Vergleich ohne Leerzeichen und Bindestriche und in Großbuchstaben stimmen alle Zeichen überein. Originalwerte bleiben erhalten.'];
+    if (a===b) return ['target','Überschrift und Testtext stimmen überein. Der Export nennt für das Linkziel ein anderes Modell. Artikelzuordnung prüfen.'];
+    if (a===c && b.startsWith(a)) return ['variant','Der Testtext endet zusätzlich auf „'+b.slice(a.length)+'“. Das kann eine Variante oder eine längere Artikelnummer sein. Herstellerangabe prüfen.'];
+    if (a===c) return ['text','Der Testtext weicht von beiden anderen Feldern ab. Mit der Originalquelle abgleichen.'];
+    return ['ambiguous','Mehr als eine Zuordnung ist möglich. Weder eine Mehrheit noch eine ähnliche Schreibweise belegt die richtige Variante.'];
+  }
+  function evidence(row) {
+    const [code] = base(row);
+    if (code!=='variant') throw new TypeError('Kein eindeutiger Zusatz');
+    return {id:row.id, name:row.name, values:sources.map(field=>row[field]), source:'Fiktives Datenblatt · '+row.id};
+  }
+  function audit(rows, approvals=[]) {
+    const ids = new Set();
+    return rows.map(row=>{
+      if (!row || typeof row.id!=='string' || !/^[A-Z][A-Z0-9-]{0,20}$/.test(row.id) || ids.has(row.id)) throw new TypeError('Fehlende oder doppelte Zeilen-ID');
+      ids.add(row.id);
+      if (typeof row.name!=='string' || !row.name.trim() || row.name.length>64) throw new TypeError('Produktname prüfen');
+      let [state,reason]=base(row);
+      const note=state==='variant' && approvals.find(e=>e && e.id===row.id && e.name===row.name && Array.isArray(e.values) &&
+        e.values.length===3 && sources.every((s,i)=>row[s]===e.values[i]) && typeof e.source==='string' && e.source.trim().length);
+      if (note) {
+        state='noted';
+        reason='Die Redaktion hat beide Bezeichnungen für diese Zeile mit einem Beleg verknüpft. Ändert sich einer der drei Werte, gilt der Beleg nicht mehr.';
+      }
+      return {id:row.id,name:row.name,title:row.title,copy:row.copy,target:row.target,state,
+        label:names[state],reason,source:note ? note.source : '',review:!['exact','style','noted'].includes(state)};
+    });
+  }
+  function csv(audited) {
+    // All values quoted, protect against formulas and avoid multiline cells.
+    const wrap=v=>{
+      let value=String(v??'').replace(/[\x00-\x1f\x7f]/g,' ');
+      if (/^[\s\u200B\u200C\u200D]*[=+@\-＝＋＠－]/u.test(value)) value="'"+value;
+      return '"'+value.replace(/"/g,'""')+'"';
+    };
+    return '\ufeff'+[['ID','Produkt','Überschrift','Testtext','Zielmodell','Prüfen','Befund','Hinweis','Beleg'],
+      ...audited.map(r=>[r.id,r.name,r.title,r.copy,r.target,r.review?'ja':'nein',r.label,r.reason,r.source])]
+      .map(row=>row.map(wrap).join(';')).join('\r\n')+'\r\n';
+  }
+  return {audit,csv,evidence,key,labels,sources};
+}
+function examples() {
+  return [
+    {id:'K07',name:'Feinwaage',title:'KW315SV',copy:'KW315SV36',target:'KW315SV'},
+    {id:'K12',name:'Glaswaage',title:'GL-410',copy:'GL-410',target:'GL-401'},
+    {id:'K03',name:'Kompaktwaage',title:'FW-008',copy:'FW 008',target:'fw008'},
+    {id:'K14',name:'Backwaage',title:'BT-80',copy:'BT-80',target:''},
+    {id:'K09',name:'Briefwaage',title:'BW035',copy:'BW035',target:'BW035'},
+    {id:'K21',name:'Tischwaage',title:'TS600',copy:'TS600S',target:'TS600L'}
+  ];
+}
+const $ = id=>document.getElementById(id);
+const {audit,key,evidence,csv,sources}=engine(), rows=examples();
+const colors=['#d2e0f6','#e4d7c6','#c8e5df','#f6d4c6','#dedfea','#e1e9be'];
+let active=0, notes=[], report=[];
+const buttons=rows.map((row,i)=>{
+  const btn=document.createElement('button');
+  btn.type='button';
+  btn.innerHTML='<span class="ord"></span><span><b></b><small class="state"></small></span><svg class="go" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg>';
+  btn.querySelector('.ord').textContent=row.id;
+  btn.querySelector('b').textContent=row.name;
+  btn.addEventListener('click',()=>select(i));
+  $('queue').append(btn);
+  $('chooser').add(new Option(row.name,String(i)));
+  return btn;
+});
+function showCode(field, raw, original) {
+  const box=$(field);
+  box.replaceChildren();
+  if (!raw) {
+    const span=document.createElement('span');span.className='empty';span.textContent='fehlt';box.append(span);return;
+  }
+  if (field==='title'||key(raw)===key(original)) {box.textContent=raw;return;}
+  let offset=0;
+  while (offset<raw.length && original[offset]===raw[offset]) offset++;
+  const span=document.createElement('mark');
+  if (offset===raw.length) offset=0;
+  span.textContent=raw.slice(offset);
+  box.append(document.createTextNode(raw.slice(0,offset)),span);
+}
+function select(i){
+  active=i;
+  report=audit(rows,notes);
+  const r=report[i];
+  const count=report.filter(o=>o.review).length;
+  $('open').textContent=count+' offen';
+  $('chooser').selectedIndex=i;
+  buttons.forEach((b,j)=>{
+    b.className='row'+(report[j].review?' review':'');
+    b.setAttribute('aria-pressed',String(i===j));
+    b.querySelector('small').textContent=report[j].label;
+    $('chooser').options[j].text=report[j].id+' · '+report[j].name+' · '+report[j].label;
+  });
+  $('enamel').setAttribute('fill',colors[i]);
+  $('product').textContent=r.name;
+  $('group').textContent='Produktkarte '+r.id;
+  $('status').className='badge'+(r.review?' review':'');
+  $('status').textContent=r.label;
+  sources.forEach(field=>showCode(field,r[field],r.title));
+  $('reason').textContent=r.reason;
+  $('source').hidden=!r.source;
+  $('source').textContent=r.source;
+  $('note').hidden=!['variant','noted'].includes(r.state);
+  $('note').textContent=notes.length?'Beleg entfernen':'Beleg simulieren';
+  $('live').textContent=r.id+' '+r.name+'. '+r.label+'. '+r.reason+' '+count+' offen.';
+}
+$('chooser').onchange=event=>select(Number(event.target.value));
+$('note').onclick=()=>{notes=notes.length?[]:[evidence(rows[active])];select(active)};
+$('reset').onclick=()=>{notes=[];select(0)};
+$('next').onclick=()=>{
+  for (let step=1; step<=rows.length;step++){
+    const i=(active+step)%rows.length;
+    if (report[i].review) {select(i);break;}
+  }
+};
+$('export').onclick=()=>{
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([csv(report)], {type:'text/csv;charset=utf-8'}));
+  link.download='modellcheck.csv';
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+  $('live').textContent='CSV mit sechs Zeilen erstellt.';
+};
+select(0);
+</script>
+</body>
+</html>

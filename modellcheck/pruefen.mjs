@@ -1,0 +1,12 @@
+import {readFile} from 'node:fs/promises';
+import {strict as assert} from 'node:assert';
+import {engine,examples} from './modell.mjs';
+const raw=await readFile(process.argv[2],'utf8');
+const run=JSON.parse(raw.match(/^\{\s*"[\s\S]*?^\}/m)?.[0]??raw);
+assert.equal(run.status,'success');
+const data=run.data.resultData;
+assert.equal(data.lastNodeExecuted,'Vier offene Fälle bestätigen');
+const rows=data.runData[data.lastNodeExecuted][0].data.main[0].map(i=>i.json);
+assert.deepEqual(rows,engine().audit(examples()));
+console.log('n8n und Testkern stimmen in sechs Zeilen überein.');
+console.table(rows.map(({id,title,copy,target,label,review})=>({id,title,copy,target,label,review})));
