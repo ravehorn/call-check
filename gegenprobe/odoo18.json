@@ -1,0 +1,37 @@
+{
+    "odoo": "18.0-20261215",
+    "postgresql": "16.16",
+    "kunden": 11400,
+    "artikel": 1800,
+    "posten": 5400,
+    "belege": 4800,
+    "summen": [
+        5400,
+        201703742,
+        16990302,
+        184713440
+    ],
+    "sammelbuchungen": 36,
+    "journalzeilen": 5436,
+    "journal_differenz_cent": 0,
+    "abweichungen": 0,
+    "rueckexport_tests": {
+        "doppelt": [
+            "ziel_mehrfach",
+            "fehlt"
+        ],
+        "zuordnung": [
+            "kunde",
+            "kunde"
+        ],
+        "frist": [
+            "frist",
+            "frist"
+        ],
+        "cent": [
+            "rest",
+            "rest"
+        ],
+        "sauber": []
+    }
+}

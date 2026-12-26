@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gegenprobe · Offene Posten nach Odoo 18 übernehmen</title>
+<link rel="stylesheet" href="grund.css">
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+body{margin:0 auto;width:210mm;font-size:10pt;background:white;line-height:1.37;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+main{padding:12mm 15mm 11mm}
+header,footer,.result{display:flex;align-items:center;justify-content:space-between}
+header{border-bottom:1pt solid var(--ink);padding-bottom:7pt}
+.logo{display:flex;align-items:center;gap:6pt;font-size:11pt;font-weight:800}
+.meta{color:var(--slate);font-size:8.7pt}
+h1{font:500 24pt/1.1 'Fraunces',Georgia,serif;letter-spacing:-.7pt;margin:14pt 0 6pt}
+p{margin:0}
+.probe{background:#edf4ee;border-radius:6pt;padding:10pt 12pt;margin:12pt 0}
+.result{font-weight:800;margin-bottom:6pt}
+.result span{font-size:8pt;letter-spacing:.55pt;text-transform:uppercase;color:var(--green)}
+table{font-size:9.6pt;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%}
+th,td{text-align:right;font-weight:500;line-height:1.14;border-top:.5pt solid #c1d5ca;padding:5pt 0}
+th{color:var(--slate);font-size:8.3pt}
+tr>:first-child{text-align:left;width:26%}tr>:nth-child(2){width:11%}tr>:nth-child(4){width:19%}
+tr:last-child td{font-weight:800}
+.warn{font-weight:800;color:#98401d}
+.probe p{margin-top:5pt;font-size:9.5pt}
+section{display:grid;grid-template-columns:24pt auto;gap:5pt;padding:7pt 0;border-top:.65pt solid #cbd5d3}
+h2{font-size:10.4pt;line-height:1.23;margin:0 0 2.5pt;letter-spacing:-.05pt}
+.number{color:var(--green);font-size:10.4pt;font-weight:800;line-height:1.23}
+strong{font-weight:800}
+footer{padding-top:7pt;border-top:1pt solid var(--ink);margin-top:4pt;font-size:8.55pt;color:var(--slate);gap:10pt}
+a{color:var(--green);white-space:nowrap;font-weight:800;text-underline-offset:2pt}
+@media screen{html{background:#e8ebe7}body{box-shadow:0 1px 14px #0001;margin:24px auto}}
+@media screen and (max-width:820px){body{width:100%;margin:0;font-size:15px}main{padding:1.3rem}table{table-layout:auto;font-size:13px}header,.result,footer{align-items:flex-start;flex-wrap:wrap;gap:8px}.probe{padding:.75rem}tr>:first-child{width:auto}th,td{padding:5px 3px}.scroll{overflow-x:auto}table{min-width:500px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="logo"><span class="mark" aria-hidden="true"></span>Gegenprobe</div><div class="meta">Datenmigration &nbsp; / &nbsp; SQL und Python &nbsp; / &nbsp; @ravehorn</div></header>
+<h1>Offene Posten in Odoo 18 abgleichen</h1>
+<p>Eine fehlende Forderung über 119 € fällt im Saldo nicht auf, wenn ein anderer Posten desselben Kunden über 119 € doppelt eingeht. Deshalb prüfe ich jede einzelne Rate gegen den Rückexport.</p>
+<div class="probe">
+<div class="result">Probelauf mit drei synthetischen CSV-Dateien <span>Stichtag 30.11.2026</span></div>
+<div class="scroll"><table aria-label="Abgleich der Testbestände in Euro">
+<thead><tr><th>Bestand</th><th>Posten</th><th>Soll in €</th><th>Haben in €</th><th>Saldo in €</th></tr></thead>
+<tbody><tr><td>Altsystem</td><td>5.400</td><td>2.017.037,42</td><td>169.903,02</td><td>1.847.134,40</td></tr>
+<tr><td>Odoo 18</td><td>5.400</td><td>2.017.037,42</td><td>169.903,02</td><td>1.847.134,40</td></tr></tbody>
+</table></div>
+<p><strong>Alle 5.400 Schlüssel stimmen einzeln überein.</strong> In einer Kopie des Rückexports ersetze ich R00002 durch R00001. Obige Zahlen bleiben gleich. SQL meldet <span class="warn">R00002 fehlt</span> und <span class="warn">R00001 doppelt</span>.</p>
+</div>
+<section><span class="number">01</span><div><h2>Den Ausgangsbestand sichern</h2>
+<p>Ich fixiere Mandant, Stichtag, Buchungsstand und Währungen. Zu Kunden, Artikeln und offenen Posten erfasse ich je Originaldatei Prüfsumme, Zeilenzahl und Exportzeit. Die Fachseite liefert separat die OP-Liste und die Salden der Sammelkonten zum selben Stand. Damit prüfe ich bereits den Export. Zugriff und Löschfrist vereinbare ich vorab.</p></div></section>
+<section><span class="number">02</span><div><h2>Dubletten ohne Informationsverlust auflösen</h2>
+<p>Python liest IDs als Text und prüft Spalten, Zeichensatz, Datum, Vorzeichen und Dezimalstellen. Fehlerhafte Zeilen bleiben mit Grund und Quellzeile gesperrt. KI darf mit pseudonymisierten Beispielen Zuordnungen vorschlagen. Nur freigegebene Paare kommen in die Zuordnungstabelle. Im Test führen 12.000 Kundensätze über 600 bestätigte Zweitnummern zu 11.400 Partnern. 60 weitere namensgleiche Paare bleiben getrennt.</p></div></section>
+<section><span class="number">03</span><div><h2>Stammdaten vor Bewegungsdaten importieren</h2>
+<p>In einer leeren Testkopie lege ich Partner und 1.800 Artikel mit stabilen externen IDs an. Ich prüfe Artikelnummer, Einheit und Partnerverweise. Für die 4.800 Belege bildet jede Kombination aus Firma, Geschäftsjahr, Belegnummer und Rate genau einen Schlüssel. Bei mehrdeutigen Nummern ergänze ich die Quell-ID. Teilzahlungen mindern den Rest, Gutschriften bleiben negativ. Testweise übernehme ich die Restwerte über ein Gegenkonto, ohne Umsatz erneut zu buchen.</p></div></section>
+<section><span class="number">04</span><div><h2>Beide Richtungen und jeden Restbetrag prüfen</h2>
+<p>Ich lese alle Forderungszeilen des Testmandanten aus PostgreSQL zurück. SQL zählt je Schlüssel auf beiden Seiten vor dem Join. Fehlende, zusätzliche und mehrfache Schlüssel sperren die Freigabe. Bei eindeutigen Paaren müssen Partner, Fälligkeit, Währung und Rest in kleinsten Währungseinheiten stimmen. Pro Mandant, Konto, Währung und Partner vergleiche ich Anzahlen, Soll, Haben und Saldo. Fremdwährungs- und Firmenbetrag prüfe ich getrennt.</p></div></section>
+<section><span class="number">05</span><div><h2>Erst nach Fachprüfung umstellen</h2>
+<p>Ich prüfe Stichproben bis zum Original, darunter große Beträge, Raten, Gutschriften und zusammengeführte Kunden. Ich korrigiere Regeln oder Zuordnungen und wiederhole den Lauf aus der gesicherten Kopie. Nach Schreibstopp folgen letzte Änderungen, erneuter Abgleich und ein Protokoll mit Freigabe im Vier-Augen-Prinzip. Bei ungeklärten Differenzen bleibt das Altsystem führend.</p></div></section>
+<footer><span>Lokaler EUR-Test mit Odoo 18 und PostgreSQL 16. Mit OpenAI Codex entwickelt und geprüft.</span><a href="https://ravehorn.github.io/call-check/gegenprobe/">Interaktive Probe und Code</a></footer>
+</main>
+</body></html>

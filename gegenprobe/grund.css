@@ -1,0 +1,11 @@
+@font-face{font-family:"DM Sans";src:url(fonts/dm-sans-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"DM Sans";src:url(fonts/dm-sans-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"DM Sans";src:url(fonts/dm-sans-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Fraunces";src:url(fonts/fraunces-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+:root{--ink:#162f2b;--green:#006543;--slate:#485f59;--line:#c8d3cf;--warm:#913c18}
+body{font-family:"DM Sans",Arial,sans-serif;color:var(--ink);font-synthesis:none}
+.mark{width:1.2em;height:1.2em;position:relative;display:inline-block}
+.mark:before,.mark:after{content:"";box-sizing:border-box;position:absolute;inset:0 .28em .28em 0;border:.13em solid currentColor;border-radius:.16em}
+.mark:after{inset:.28em 0 0 .28em;border-color:var(--green)}
+a{color:var(--green)}
+:is(a,button):focus-visible{outline:3px solid #e0972f;outline-offset:3px}

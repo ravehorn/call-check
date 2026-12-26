@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f2">
+  <meta name="description" content="Ein lokaler Odoo-Test mit 5.400 offenen Posten. Vier Fehler bei identischem Saldo erkennen und einen unveränderten Kontrolllauf prüfen.">
+  <title>Gegenprobe · Offene Posten in Odoo 18</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="grund.css">
+  <link rel="stylesheet" href="seite.css">
+  <script defer src="vergleich.js"></script>
+  <script defer src="ansicht.js"></script>
+</head>
+<body>
+  <header>
+    <div class="branding"><span aria-hidden="true" class="mark"></span>Gegenprobe</div>
+    <nav aria-label="Arbeitsprobe"><a class="quiet" href="#verfahren">Methode</a><a class="pdf" href="Gegenprobe.pdf">Eine Seite als PDF <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg></a></nav>
+  </header>
+  <main>
+    <div class="intro">
+      <div>
+        <div class="kicker">Odoo 18 &nbsp; / &nbsp; Offene Posten</div>
+        <h1>Was übersieht die Summe?</h1>
+      </div>
+      <p>Wir haben 5.400 offene Posten in einer isolierten Datenbank geprüft. Ändere zwei Zeilen im simulierten Rückexport und sieh, welche Kontrolle anschlägt.</p>
+    </div>
+    <noscript>Für die interaktive Probe ist JavaScript nötig. Die <a href="Gegenprobe.pdf">Arbeitsprobe als PDF</a> funktioniert auch ohne.</noscript>
+    <div class="work" hidden>
+      <div class="switch" role="group" aria-label="Änderung im Rückexport">
+        <button data-mode="doppelt">Beleg doppelt</button>
+        <button data-mode="zuordnung">Kunden getauscht</button>
+        <button data-mode="frist">Fälligkeiten getauscht</button>
+        <button data-mode="cent">Cent verschoben</button>
+        <button data-mode="sauber">Kontrolllauf</button>
+      </div>
+      <div id="output" aria-live="polite" aria-atomic="true">
+        <div class="headline"><div><p class="kicker" id="status"></p><h2 id="titre"></h2></div><p class="reason" id="reason"></p></div>
+        <div class="paper">
+          <div class="ledger">
+            <h3>Abgleich je Beleg und Rate</h3>
+            <table>
+              <caption class="sr">Einzelausschnitt aus dem Vergleich aller Posten</caption>
+              <thead><tr><th>Beleg / Rate</th><th>Altsystem</th><th>Rückexport</th><th>Befund</th></tr></thead>
+              <tbody id="evidence"></tbody>
+            </table>
+            <p id="foot"></p>
+          </div>
+          <div class="ticket">
+            <h3>Kontrollsummen</h3>
+            <p id="caption">Altsystem und Rückexport, jeweils</p>
+            <dl>
+              <div><dt>Posten</dt><dd id="number"></dd></div>
+              <div><dt>Soll</dt><dd id="debit"></dd></div>
+              <div><dt>Haben</dt><dd id="credit"></dd></div>
+              <div class="total"><dt>Saldo</dt><dd id="balance"></dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+      <div class="operations">
+        <p>Synthetische Daten zum 30.11.2026 · Berechnung im Browser</p>
+        <button id="export" class="download">Prüfprotokoll als CSV</button>
+      </div>
+    </div>
+    <section id="verfahren">
+      <p class="kicker">Von der CSV bis zur Rückleseprobe</p>
+      <h2>So wurde geprüft</h2>
+      <div class="method">
+        <article><h3>01 &nbsp; Zuordnen</h3><p>12.000 Kundensätze ergeben nach 600 vorgegebenen Freigaben 11.400 Partner. Bei 60 weiteren Paaren stimmen Name und Ort überein. Sie bleiben getrennt. 1.800 Artikel erhalten eigene IDs.</p></article>
+        <article><h3>02 &nbsp; Rücklesen</h3><p>Ein lokales Odoo 18 übernimmt Restbeträge aus 4.800 Belegen. 600 Belege haben zwei Raten. PostgreSQL liest alle Forderungszeilen des Testmandanten zurück. Beide vollständigen Läufe ergeben null Abweichungen.</p></article>
+        <article><h3>03 &nbsp; Fehler einsetzen</h3><p>Erst nach dem Rücklesen verändern wir Kopien. Die SQL-Abfrage zählt je Schlüssel, dann prüft sie Partner, Währung, Betrag und Frist. Die unabhängige Browserrechnung bildet alle fünf Fälle nach.</p></article>
+      </div>
+      <details>
+        <summary>Grenzen und Prüfnachweise</summary>
+        <p>Ein Mandant, ein Forderungskonto, EUR und ein fester Stichtag. Der Test umfasst die offenen Restwerte und keine komplette Finanzbuchhaltung. Keine externen Daten, keine echten Buchungen. Nach jedem Lauf wurden die Testdaten zurückgerollt.</p>
+        <p>Der Vergleich findet Unterschiede zwischen zwei Beständen. Fehlt ein Beleg bereits in der Quelle, braucht es zusätzlich einen unabhängigen OP-Bericht, die Salden der Sammelkonten und Stichproben bis zum Original.</p>
+        <p>Das finanzielle Ergebnis der Probe wird als Ganzzahl in Cent verglichen. Derselbe Belegschlüssel umfasst Firma, Jahr, Belegnummer und Rate. Im Kontrolllauf ändert sich nur die Sortierung.</p>
+        <div class="refs"><a href="odoo18.json">Odoo-Lauf</a><a href="ergebnis.json">SQL-Ergebnisse</a><a href="blatt.html">Textversion der Arbeitsprobe</a></div>
+      </details>
+      <div class="refs"><a href="testdaten.zip" download>3 Testdateien (CSV im ZIP)</a><a href="https://github.com/ravehorn/call-check/tree/main/gegenprobe">Quellcode und Testanleitung</a><a href="https://github.com/ravehorn/call-check/blob/main/gegenprobe/abgleich.sql">SQL ansehen</a></div>
+    </section>
+  </main>
+  <footer>Arbeitsprobe von @ravehorn · Mit OpenAI Codex entwickelt und geprüft · 26. Dezember 2026</footer>
+</body>
+</html>
