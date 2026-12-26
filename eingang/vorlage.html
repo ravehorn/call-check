@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Eine Formularanfrage kommt zweimal an. Was passiert nach einem Verbindungsabbruch? Acht interaktive Fälle mit n8n, einem simulierten CRM und fiktiven Anfragen.">
+<title>Werkstattpost · Anfragen in n8n testen</title>
+<style>
+:root{color-scheme:light;--ink:#152e30;--muted:#4b6061;--line:#cbd3ca;--green:#00694d;--lime:#c0f773;--paper:#f5f5ee;--warn:#923619;--dim:#e5ebe5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.49 system-ui,-apple-system,sans-serif}
+header,footer,.row,.wordmark,.run,.navhead,.small-select{display:flex;align-items:center;gap:14px;justify-content:space-between}
+header,main,footer{max-width:1180px;width:92vw;margin:auto}
+header{height:78px;border-bottom:1px solid var(--line);margin-bottom:32px}
+.wordmark{font-size:23px;font-weight:730;letter-spacing:-.043em;gap:10px}
+.wordmark svg{width:37px;height:37px}
+a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
+header a{font-size:14px;font-weight:610}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(34px,4.1vw,53px);letter-spacing:-.045em;line-height:1.04;font-weight:695;text-wrap:balance;max-width:24ch}
+.lead{font-size:17px;color:var(--muted);max-width:67ch;margin:12px 0 25px}
+.shell{display:grid;grid-template-columns:26fr 62fr;gap:32px;align-items:start}
+.eyebrow,.count,code,.num{font-family:ui-monospace,Menlo,Consolas,monospace}
+.eyebrow{font-weight:680;letter-spacing:.082em;font-size:12px;text-transform:uppercase;line-height:1.4}
+.navhead{padding:9px 0 13px;border-bottom:1px solid var(--line)}
+.navhead .count{font-size:13px;font-weight:650}
+button,select{cursor:pointer;background:none;font:inherit;color:inherit;padding:0;border:0}
+button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #0b69d4;outline-offset:3px}
+#list{display:grid}
+#list button{display:flex;align-items:center;text-align:left;gap:13px;padding:13px 10px 13px 1px;border-bottom:1px solid var(--line);font-size:14px;font-weight:595;line-height:1.35;min-height:54px}
+.num{font-size:12px;line-height:1;display:grid;place-items:center;aspect-ratio:1;width:29px;flex-shrink:0;background:var(--dim);border-radius:8px;color:#425556;font-weight:650}
+#list button[aria-current=step] .num{background:var(--ink);color:var(--lime)}
+#list button[aria-current=step]::after{content:'→';margin-left:auto;font-size:19px;color:var(--green)}
+#list button:hover .num{background:var(--lime);color:var(--ink)}
+#list button[aria-current=step]{font-weight:730}
+#list button span:nth-child(2){min-width:0}
+.small-select{display:none}
+#choose{border:1px solid #879a95;padding:10px 5px;border-radius:6px;max-width:100%;font-size:15px;flex:1;background:#fff;min-width:0}
+.board{background:#102e2f;color:white;border-radius:16px;box-shadow:0 10px 25px #3448460d;overflow:hidden;padding:clamp(20px,3vw,34px)}
+.board .eyebrow{color:#b4cfca}
+.board .row{gap:7px;flex-wrap:wrap}
+.flag{font-size:13px;background:#f6c888;color:#422813;padding:4px 11px;border-radius:5px;font-weight:700}
+.flag.ok{background:var(--lime);color:var(--ink)}
+#message{font-size:clamp(18px,2vw,24px);font-weight:550;letter-spacing:-.019em;line-height:1.28;margin:14px 0 22px;max-width:36ch;min-height:2.56em;text-wrap:pretty}
+.lane{display:grid;grid-template-columns:70px 1fr 70px 1fr 70px;gap:6px;align-items:start;margin:5px 0 25px}
+.station{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
+.station>span{display:grid;place-items:center;height:56px;width:56px;border-radius:16px;border:1px solid #587779;background:#254243}
+.station svg{width:31px;height:31px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.station b{font-size:13px;font-weight:550}
+.station.on>span{background:var(--lime);color:#152e30;border-color:var(--lime)}
+.station.off{color:#9cb7b5}
+.wire{display:flex;flex-direction:column;justify-content:center;align-items:center;height:55px;gap:5px;position:relative;text-align:center;min-width:0}
+.wire:before{content:'';position:absolute;inset:auto 0 auto;border-top:1.5px dashed #5e8781}
+.wire span{font:650 12px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.02em;position:relative;background:#102e2f;color:#c1d9d4;padding:0 7px}
+.wire.on:before{border-top:2px solid var(--lime)}
+.wire.on span{color:var(--lime)}
+.wire.warn:before{border-top:2px dashed #ffbf78}
+.wire.warn span{color:#ffcb8d}
+.totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #41605f;padding-top:16px;gap:9px}
+.totals div{display:flex;align-items:center;gap:12px;font-size:13px;color:#c5dcd8;line-height:1.24}
+.totals strong{color:white;font-weight:610;font-size:29px;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.comment{margin:24px 0 21px}
+.comment h2{font-size:clamp(23px,2.4vw,32px);font-weight:680;letter-spacing:-.035em;line-height:1.12;text-wrap:balance}
+.comment p{color:var(--muted);font-size:16px;margin-top:8px;max-width:68ch}
+.run{justify-content:flex-start;gap:10px;flex-wrap:wrap}
+.run button{display:inline-flex;align-items:center;justify-content:center;gap:12px;font-weight:650;padding:11px 15px;border-radius:7px;font-size:15px;background:white;border:1px solid var(--line);min-height:46px}
+.run #advance{background:var(--green);color:white;border-color:var(--green)}
+.run #advance:hover{background:#074733}
+.run #previous[disabled]{opacity:.47;cursor:default}
+.run button:not(:disabled):hover{border-color:var(--green)}
+details{border-block:1px solid var(--line);margin-top:22px}
+summary{font-size:14px;font-weight:620;padding:15px 0;cursor:pointer}
+details p{font-size:14px;color:var(--muted);margin:0 0 12px}
+pre{margin:0 0 12px;border:1px solid var(--line);border-radius:7px;background:white;padding:13px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.54 ui-monospace,Menlo,monospace}
+footer{padding:18px 0 28px;color:var(--muted);font-size:13px;align-items:flex-start;flex-wrap:wrap;margin-top:28px;border-top:1px solid var(--line)}
+footer p{max-width:75ch}
+footer a{color:var(--ink);font-weight:600}
+@media(max-width:940px){.shell{grid-template-columns:23fr 48fr;gap:20px}.totals div{flex-direction:column;align-items:flex-start;gap:3px}}
+@media(max-width:740px){header{height:62px;margin-bottom:22px}header a{font-size:13px}.wordmark{font-size:20px;gap:6px}.wordmark svg{width:29px}.shell{display:block}.small-select{display:flex;margin-bottom:14px}.navhead,#list{display:none}.lead{font-size:15px;margin-bottom:18px}.board{padding:19px 16px}.comment{margin:18px 0}.lane{grid-template-columns:53px 1fr 51px 1fr 53px;gap:2px;margin-bottom:14px}.station>span{width:43px;height:43px;border-radius:12px}.station svg{width:24px;height:24px}.station b,.totals div{font-size:12px}.totals strong{font-size:24px}.totals{padding-top:12px}.wire{height:43px}.wire span{font-size:11px;padding:0 4px}#message{min-height:0;margin:13px 0 19px}.run button{flex:1;white-space:nowrap;gap:6px;padding:10px 12px;font-size:14px}.run #advance{flex:3}}
+@media(max-width:365px){.small-select label{position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}.run button{padding:9px}.board{padding:16px 13px}.wordmark{font-size:18px}.totals div{font-size:11px}.lane{gap:0}.wire span{font-size:10px}}
+</style>
+</head>
+<body>
+<header>
+<div class="wordmark"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#102e2f"/><path d="M7 21l5-9h16l5 9v8H7Z" stroke="#c0f773" fill="none" stroke-width="2.2" stroke-linejoin="round"/><path d="M7 21h8l2 3h6l2-3h8M15 17h10" stroke="#c0f773" stroke-linejoin="round" fill="none" stroke-width="2.2"/></svg>Werkstattpost</div>
+<a href="https://github.com/ravehorn/call-check/tree/main/eingang">Code &amp; Tests ↗</a>
+</header>
+<main>
+<h1>Wie oft landet eine Anfrage im CRM?</h1>
+<p class="lead">Die Werkstatt hat eine Anfrage gespeichert. Dann bricht die Verbindung ab. Stell dieselbe Nachricht noch einmal zu und prüfe, ob ein zweiter Vorgang entsteht.</p>
+<div class="shell">
+<nav aria-label="Schritte der Simulation">
+<div class="navhead"><span class="eyebrow">Testlauf</span><span class="count" id="position">03 / 08</span></div>
+<div id="list"></div>
+<div class="small-select"><label for="choose" class="eyebrow">Schritt</label><select id="choose"></select></div>
+</nav>
+<article>
+<div class="board">
+<div class="row"><span class="eyebrow" id="case"></span><span class="flag" id="flag"></span></div>
+<p id="message"></p>
+<div class="lane" aria-hidden="true">
+<div class="station on"><span><svg viewBox="0 0 30 30"><rect x="4" y="5" width="22" height="20" rx="3"/><path d="m5 8 10 8L25 8M5 23l7-7m6 0 7 7"/></svg></span><b>Formular</b></div>
+<div id="w1" class="wire"><span></span></div>
+<div class="station" id="s2"><span><svg viewBox="0 0 30 30"><path d="M5 7h15m-15 8h20m-20 8h12M24 4v6M21 7h6M21 23l2 2 4-5"/></svg></span><b id="middle">Prüfung</b></div>
+<div id="w2" class="wire"><span></span></div>
+<div class="station" id="s3"><span><svg viewBox="0 0 30 30"><ellipse cx="15" cy="7" rx="10" ry="4"/><path d="M5 7v16c0 5 20 5 20 0V7M5 15c0 5 20 5 20 0"/></svg></span><b>CRM</b></div>
+</div>
+<div class="totals">
+<div><strong id="calls"></strong><span>KI-Prüfungen</span></div>
+<div><strong id="writes"></strong><span>Schreibzugriffe</span></div>
+<div><strong id="tickets"></strong><span>CRM-Vorgänge</span></div>
+</div>
+</div>
+<div class="comment" role="status" aria-live="polite">
+<h2 id="heading"></h2>
+<p id="why"></p>
+</div>
+<div class="run"><button id="previous">← Zurück</button><button id="advance"></button></div>
+<details>
+<summary>Vorgänge und Schnittstellen ansehen</summary>
+<pre id="protocol"></pre>
+<p>Die Simulation zeigt den tatsächlichen Bestand im Test-CRM. Im Arbeitsablauf ist ein Eintrag erst nach Bestätigung oder erfolgreichem Abgleich bekannt. Die Zähler laufen ab Schritt 1.</p>
+<p>Das <a href="https://github.com/ravehorn/call-check/blob/main/eingang/werkstattpost.json">n8n-Beispiel</a> läuft per Hand mit denselben acht Meldungen. Im separaten REST-Test wird die Verbindung nach dem Speichern unterbrochen und vor dem Abgleich die SQLite-Datenbank neu geöffnet.</p>
+</details>
+</article>
+</div>
+<noscript>Für den lokalen Testlauf bitte JavaScript einschalten.</noscript>
+</main>
+<footer><p>Lokale Simulation mit fiktiven Daten. KI-Antworten und CRM sind simuliert. Kein Versand, keine Buchung. Mit OpenAI Codex entwickelt.</p><a href="https://github.com/ravehorn/call-check/tree/main/eingang#selbst-testen">Lokal testen ↗</a></footer>
+<script>
+'use strict';
+/* ENGINE */
+const byId = id => document.getElementById(id);
+const n2 = n => String(n).padStart(2,'0');
+const titles = [
+  'Der erste Vorgang ist angelegt.',
+  'Die zweite Zustellung bleibt ohne Wirkung.',
+  'Gespeichert oder verloren?',
+  'Zwei Vorgänge. Kein dritter Eintrag.',
+  'Die Antwort erfindet einen Rückrufwunsch.',
+  'Das Team übernimmt die Prüfung.',
+  'Eine alte ID gehört zur falschen Nachricht.',
+  'Das leere Formular bleibt vor der KI stehen.'
+];
+const cases = fixtures();
+let pos = 2;
+async function setup() {
+  const states = await play(cases);
+  const option = byId('choose'), list = byId('list');
+  function wire(id, label, style) {
+    const node = byId(id);
+    node.firstElementChild.textContent = label;
+    node.className = 'wire ' + style;
+  }
+  function show(index) {
+    pos = index;
+    const current = cases[pos], result = states[pos];
+    const good = ['created','reconciled','duplicate'].includes(result.status);
+    const call = result.trace.some(a=>a.verb==='KI');
+    const crm = result.trace.find(a=>a.verb!=='KI');
+    const warning = result.status === 'uncertain';
+    const blocked = result.status === 'stopped';
+    for (const [k,v] of Object.entries({
+      position:n2(result.step)+' / 08',
+      case:'Eingang '+result.id+' · '+n2(result.step)+'/08',
+      flag:result.label,
+      message: current.event.text ? '„'+current.event.text+'“' : 'Kein Nachrichtentext',
+      heading:titles[pos],why:result.reason,
+      middle: call?'KI-Test':'ID-Check',
+      calls:result.calls,writes:result.writes,tickets:result.tickets.length,
+      advance: pos===2?'Erneut zustellen →':pos===7?'Von vorn starten ↺':'Nächster Schritt →'
+    })) byId(k).textContent = v;
+    byId('flag').classList.toggle('ok',good);
+    byId('s2').className='station '+(blocked?'off':'on');
+    byId('s3').className='station '+(crm?'on':'off');
+    wire('w1',blocked?'Stopp':call?'Text →':'ID →',blocked?'warn':'on');
+    wire('w2',crm?(crm.verb+(warning?' ?':' →')):'—',warning?'warn':crm?'on':'');
+    byId('previous').disabled=pos===0;
+    byId('protocol').textContent = [
+      'Dieser Schritt',
+      ...result.trace.map(a=>a.verb==='KI'?'KI  ·  simulierte Antwort':'CRM ·  '+a.verb+' /vorgaenge/'+encodeURIComponent(a.key)),
+      ...(result.trace.length?[]:['Kein externer Zugriff']),
+      'Bestätigung  ·  '+(result.ticket || 'keine'),
+      '', 'Test-CRM nach Schritt '+n2(result.step),
+      ...result.tickets.map(t=>t.ticket+'  '+t.key+'  '+t.art),
+      '', result.writes+' × PUT    '+result.reads+' × GET'
+    ].join('\n');
+    [...list.children].forEach((b,i)=> {
+      if (i===pos) b.setAttribute('aria-current','step');
+      else b.removeAttribute('aria-current');
+    });
+    option.value=String(pos);
+  }
+  cases.forEach((f,i)=>{
+    const btn=document.createElement('button');
+    const number=document.createElement('span');
+    number.className='num';
+    number.textContent=n2(i+1);
+    const name=document.createElement('span');
+    name.textContent=f.title;
+    btn.append(number,name);
+    btn.addEventListener('click',()=>show(i));
+    list.append(btn);
+    option.add(new Option(n2(i+1)+' · '+f.title,String(i)));
+  });
+  option.addEventListener('change',()=>show(Number(option.value)));
+  byId('advance').addEventListener('click',()=>show((pos+1)%cases.length));
+  byId('previous').addEventListener('click',()=>show(Math.max(0,pos-1)));
+  show(pos);
+}
+setup();
+</script>
+</body></html>
