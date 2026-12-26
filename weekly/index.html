@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Watch three fictional batches in a local n8n run. Repeated events count once and a booking update beats a stale callback request.">
+<title>Weekly call review · n8n example</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:24px clamp(16px,5vw,56px);max-width:1070px;background:#f7f8f3;color:#19352e;font:16px/1.53 system-ui,sans-serif}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;font-size:14px}
+header{padding-bottom:13px;border-bottom:1px solid #b7c8c0}a{color:#006149;text-decoration-thickness:1px;text-underline-offset:4px}
+h1{font:normal clamp(38px,6.1vw,65px)/1.04 Georgia,serif;letter-spacing:-.05em;margin:28px 0 12px}
+h2{font-size:20px;margin-top:22px}
+p{max-width:71ch;margin:0 0 18px}
+video{background:#e5eee9;display:block;width:100%;aspect-ratio:16/9;border:1px solid #bdccc3;border-radius:10px}
+figcaption{font-size:14px;padding-top:8px;color:#49665d}figure{margin:24px 0}
+summary{cursor:pointer;min-height:44px;font-weight:600}li{margin:9px 0}
+footer{padding:18px 0 28px;border-top:1px solid #b7c8c0;margin-top:12px}
+@media(max-width:500px){figure{margin:16px -6px}figcaption{padding:7px}body{font-size:15px}}
+</style>
+</head>
+<body>
+<header><strong>Weekly call review</strong><span>n8n &nbsp;·&nbsp; 21 seconds</span></header>
+<main>
+<h1>Did we book the callback?</h1>
+<p>Three snapshots of one week show how the report counts a late booking once, even when an older update arrives last.</p>
+<figure>
+<video controls playsinline preload="metadata" poster="report.jpg" aria-label="Silent recording of a local n8n workflow run and three results">
+<source src="weekly-calls.mp4" type="video/mp4">
+</video>
+<figcaption>Fictional data, one Atlanta location. The recording shows the report from a local n8n run with startup time shortened. No calls were made.</figcaption>
+</figure>
+<details>
+<summary>Read the results</summary>
+<ol>
+<li><strong>Initial report.</strong> Eight calls include six new enquiries. Three booked, one is pending, one declined on price and one could not find a slot.</li>
+<li><strong>Two retries.</strong> The same call IDs arrive again. The report still counts eight calls and three bookings.</li>
+<li><strong>Out-of-order update.</strong> The pending caller books. An older event arrives after the new one. The final count stays at four bookings from six enquiries, or 67% rounded.</li>
+</ol>
+</details>
+</main>
+<footer><span>Built with OpenAI Codex</span><a href="weekly-calls.mp4">Open video</a><a href="https://github.com/ravehorn/call-check/tree/main/weekly">Workflow and tests</a></footer>
+</body></html>

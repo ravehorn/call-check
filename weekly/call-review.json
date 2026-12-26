@@ -1,0 +1,74 @@
+{
+  "id": "WeeklyCallDemo01",
+  "name": "Weekly call review • fictional data",
+  "active": false,
+  "nodes": [
+    {
+      "id": "start",
+      "name": "Run example",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "fixtures",
+      "name": "Build three test batches",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function demoBatch(mode='revised') {\n  const locationId = 'shop-a';\n  const base = [\n    ['A','new_job','confirmed'], ['B','new_job','confirmed'], ['C','new_job','confirmed'],\n    ['D','new_job','declined','no_slot'], ['E','new_job','declined','price'],\n    ['F','new_job','pending'], ['G','existing_job'], ['H','vendor']\n  ];\n  const events = base.map(([callId,intent,outcome,reason],index) => ({\n    callId, locationId, startedAt:'2026-12-' + String(index+14) + 'T14:00:00Z', revision:1, intent, outcome, reason\n  }));\n  events[7].startedAt = '2026-12-21T04:59:59Z'; // Sunday evening in Atlanta.\n  events.push({...events[0],callId:'X',locationId:'shop-b'}, {...events[0],callId:'Y',startedAt:'2026-12-21T05:00:00Z'});\n  if (mode !== 'initial') events.push({...events[0]},{...events[4]});\n  if (mode === 'revised') events.push({...events[5],revision:2,outcome:'confirmed'},{...events[5]});\n  return { locationId, zone:'America/New_York', monday:'2026-12-14', events };\n}\nreturn ['initial','replayed','revised'].map(mode => ({json:{mode, batch:demoBatch(mode)}}));"
+      }
+    },
+    {
+      "id": "report",
+      "name": "Score calls and explain missed jobs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        550,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function weeklyReport({locationId, zone, monday, events}) {\n  if (!locationId || !zone || !Array.isArray(events) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(monday)) {\n    throw new TypeError('Expected location, time zone, Monday date and events');\n  }\n  const start = new Date(monday + 'T00:00:00Z');\n  if (start.getUTCDay() !== 1 || start.toISOString().slice(0,10) !== monday) {\n    throw new TypeError('Week start must be a Monday');\n  }\n  const end = new Date(start.getTime() + 7 * 86400000).toISOString().slice(0,10);\n  const localDay = new Intl.DateTimeFormat('en-CA', {\n    timeZone:zone, year:'numeric', month:'2-digit', day:'2-digit'\n  });\n  const calendarDay = iso => {\n    if (typeof iso !== 'string' || !/^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(?:\\.\\d+)?(?:Z|[+-]\\d\\d:\\d\\d)$/.test(iso)) return null;\n    const date = new Date(iso);\n    if (!Number.isFinite(date.getTime())) return null;\n    const parts = Object.fromEntries(localDay.formatToParts(date).map(x => [x.type,x.value]));\n    return parts.year + '-' + parts.month + '-' + parts.day;\n  };\n  const reasons = ['no_slot','price','outside_area','customer_declined','unknown'];\n  const losses = Object.fromEntries(reasons.map(key => [key,0]));\n  const calls = new Map();\n  let excluded = 0, invalid = 0, repeats = 0;\n  for (const event of events) {\n    if (!event || !event.locationId) { invalid++; continue; }\n    if (event.locationId !== locationId) { excluded++; continue; }\n    const day = calendarDay(event.startedAt);\n    if (!day || typeof event.callId !== 'string' || !event.callId.trim() ||\n        !Number.isSafeInteger(event.revision) || event.revision < 1) {\n      invalid++;\n      continue;\n    }\n    if (day < monday || day >= end) { excluded++; continue; }\n    const existing = calls.get(event.callId);\n    if (existing) repeats++;\n    if (existing && existing.revision > event.revision) continue;\n    const record = {\n      revision:event.revision, intent:event.intent, outcome:event.outcome,\n      reason:reasons.includes(event.reason) ? event.reason : 'unknown'\n    };\n    if (existing && existing.revision === event.revision) {\n      if (JSON.stringify(existing) !== JSON.stringify(record)) calls.set(event.callId,{revision:event.revision});\n    } else {\n      calls.set(event.callId,record);\n    }\n  }\n  let qualified = 0, booked = 0, notBooked = 0, pending = 0, other = 0, uncertain = 0;\n  for (const call of calls.values()) {\n    if (['vendor','existing_job','wrong_number'].includes(call.intent)) { other++; continue; }\n    if (call.intent !== 'new_job') { uncertain++; continue; }\n    qualified++;\n    if (call.outcome === 'confirmed') booked++;\n    else if (call.outcome === 'declined') { notBooked++; losses[call.reason]++; }\n    else pending++;\n  }\n  const rate = qualified ? Math.round(100 * booked / qualified) : null;\n  const labels = {\n    no_slot:'no slot', price:'price', outside_area:'outside service area',\n    customer_declined:'customer declined', unknown:'reason missing'\n  };\n  const why = reasons.filter(r => losses[r]).map(r => losses[r] + ' ' + labels[r]).join(', ');\n  const summary = [\n    calls.size + ' calls · ' + qualified + ' new job enquiries · ' + booked + ' confirmed bookings',\n    notBooked + ' unbooked' + (why ? ' (' + why + ')' : '') + ' · ' + pending + ' waiting on confirmation',\n    other + ' other calls · ' + uncertain + ' unclear classifications · ' + invalid + ' invalid rows'\n  ].join('\\n');\n  return { monday, exclusiveEnd:end, zone, received:events.length, excluded, invalid, repeats,\n    unique:calls.size, qualified, booked, notBooked, pending, other, uncertain, rate, losses, summary };\n}\nreturn $input.all().map(({json}) => ({json:{mode:json.mode, ...weeklyReport(json.batch)}}));"
+      }
+    }
+  ],
+  "connections": {
+    "Run example": {
+      "main": [
+        [
+          {
+            "node": "Build three test batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build three test batches": {
+      "main": [
+        [
+          {
+            "node": "Score calls and explain missed jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/New_York"
+  }
+}
