@@ -163,3 +163,21 @@ test('Inactive n8n export runs off synthetic items with no connectors or externa
   }
   assert.deepEqual(input.map(x=>x.json),await play(fixtures()));
 });
+
+test('A matching phrase can be negated. Keep these cases with a human, including on retry.', async () => {
+  for (const [art, beleg, yes, no] of [
+    ['rueckruf','zurückrufen','Bitte morgen zurückrufen.','Bitte NICHT zurückrufen.'],
+    ['angebot','Angebot','Bitte senden Sie mir ein Angebot.','Ich möchte kein Angebot.'],
+    ['reparatur','reparieren','Bitte die Tür reparieren.','Bitte die Tür auf keinen Fall reparieren.']
+  ]) {
+    const reply = response([item({art,beleg})]);
+    assert.deepEqual(interpret(reply, yes), {art,beleg});
+    assert(interpret(reply, no).reason);
+    const lab = laboratory();
+    const event = { ...repair.event, text:no };
+    lab.set({event, answer:{art,beleg}});
+    for (let i=0;i<2;i++) assert.equal((await receive(event, lab.services)).status,'review');
+    assert.deepEqual(lab.actions, []);
+    assert.equal(lab.tickets.size,0);
+  }
+});

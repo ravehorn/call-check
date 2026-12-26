@@ -48,6 +48,10 @@ Das ausführliche n8n-Protokoll kann interne Laufzeitdaten enthalten. Es bleibt 
 - Das Beispiel baut einen Request im Format der [OpenAI Responses API](https://developers.openai.com/api/docs/quickstart) mit [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs). Es verwendet einen Platzhalter für das Modell. Der Prüfcode verlangt einen vollständigen Textblock, zulässige Felder und einen wörtlichen Beleg. Eine passende Textstelle garantiert keine korrekte Einordnung.
 - Vor der simulierten Änderung wird der Zustand als unbekannt vermerkt. Fehlt die Bestätigung, führt die nächste Zustellung einen Abgleich per externer ID aus. Auch ein leerer Suchtreffer beweist keinen fehlgeschlagenen Schreibzugriff. Unklare Fälle bleiben zur Prüfung offen.
 
+### Gegenprobe mit Verneinungen
+
+Ein korrektes Zitat kann das Gegenteil der Absicht ausdrücken. In „Bitte morgen zurückrufen“ und „Bitte nicht zurückrufen“ lässt sich derselbe Beleg finden. Eine zusätzliche Gegenprobe testet drei solche Satzpaare. Bei erkennbaren Verneinungen oder einem Widerruf geht der gesamte Vorgang vor der Modellauswertung in die manuelle Prüfung. Das betrifft auch harmlose Fälle wie „Die Tür schließt nicht“. Die Wortliste ist unvollständig. Aus einem Modellurteil lässt sich keine Erlaubnis zur Kontaktaufnahme ableiten.
+
 ## Grenzen
 
 Die n8n-Datei speichert ihren Zustand nur innerhalb eines Testlaufs. Der [separate Adapter](adapter.mjs) demonstriert einen stabilen Schlüssel, REST und Speicherung über einen Neustart hinweg. Für Produktivbetrieb wären ein authentifizierter Eingang, ein belastbarer Mandantenbezug, geeigneter Datenschutz, ein Freigabeweg, definierte Fristen für hängende Vorgänge und ein CRM mit einer eindeutigen externen ID zu klären. Der Testadapter legt den fiktiven Text im Klartext ab. Keine echten Anfragen einspielen.

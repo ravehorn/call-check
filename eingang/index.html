@@ -162,8 +162,18 @@ function intake() {
     };
   }
 
+  // Conservative triage. Even "Die Tür schließt nicht" goes to a human.
+  // Whole words avoid matching a negative inside another word.
+  function objection(text) {
+    const words = text.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+    const negated = words.some(w => /^(?:nicht|nie|niemals|nein|ohne|kein(?:e|en|em|es|er|erlei)?|unerwünscht|widerruf(?:e|en)?|stornier(?:e|en|t))$/.test(w));
+    return negated ? 'Mögliche Verneinung oder Absage. Bitte den gesamten Wortlaut prüfen.' : null;
+  }
+
   // Inspect the Responses API's raw REST shape. Ignore optional reasoning items.
   function interpret(response, text) {
+    const hold = objection(text);
+    if (hold) return { reason: hold };
     if (response?.status !== 'completed' || response.error || !Array.isArray(response.output))
       return { reason: 'Die Auswertung ist unvollständig.' };
     const messages = response.output.filter(o => o?.type !== 'reasoning');
@@ -212,9 +222,11 @@ function intake() {
       return outcome('reconciled','Die externe ID und die Auftragsart stimmen. Der vorhandene Vorgang wurde bestätigt.',hit.ticket);
     }
 
-    let result;
-    try { result = interpret(await classify(request(event.text, model)), event.text); }
-    catch { result = { reason: 'Die Auswertung ist nicht erreichbar.' }; }
+    let result = { reason: objection(event.text) };
+    if (!result.reason) {
+      try { result = interpret(await classify(request(event.text, model)), event.text); }
+      catch { result = { reason: 'Die Auswertung ist nicht erreichbar.' }; }
+    }
     if (result.reason) {
       await store.finish(key, { status: 'review', reason: result.reason });
       return outcome('review', result.reason);
