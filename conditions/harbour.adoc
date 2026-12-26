@@ -1,0 +1,37 @@
+Walk to the jetty.
+
+ifdef::XR_DEMO_lamp[]
+Light XR_DEMO_lamp.
+
+ifdef::XR_DEMO_horn[]
+Pair XR_DEMO_lamp with XR_DEMO_horn.
+endif::XR_DEMO_horn[]
+
+ifndef::XR_DEMO_horn[]
+Rely on XR_DEMO_lamp alone.
+endif::[]
+endif::XR_DEMO_lamp[]
+
+ifdef::XR_DEMO_horn[Sound XR_DEMO_horn.]
+
+ifdef::XR_DEMO_lamp+XR_DEMO_horn[]
+Test XR_DEMO_lamp and XR_DEMO_horn together.
+endif::[]
+
+ifdef::XR_DEMO_lamp,XR_DEMO_horn[]
+At least one signal is available.
+
+ifndef::XR_DEMO_lamp[]
+Use XR_DEMO_horn alone.
+endif::[]
+endif::[]
+
+ifndef::XR_DEMO_lamp[Pack a reflector.]
+
+ifndef::XR_DEMO_lamp,XR_DEMO_horn[]
+Carry the message by hand.
+endif::[]
+
+ifndef::XR_DEMO_lamp+XR_DEMO_horn[]
+Post a lookout.
+endif::[]

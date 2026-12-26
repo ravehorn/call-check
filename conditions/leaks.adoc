@@ -1,0 +1,17 @@
+Light XR_DEMO_lamp.
+
+ifdef::XR_DEMO_lamp[Sound XR_DEMO_horn.]
+
+ifndef::XR_DEMO_horn[]
+Check XR_DEMO_horn.
+endif::[]
+
+ifdef::XR_DEMO_lamp,XR_DEMO_horn[]
+Pair XR_DEMO_lamp with XR_DEMO_horn.
+endif::[]
+
+ifdef::XR_DEMO_horn[]
+ifndef::XR_DEMO_lamp[]
+Aim XR_DEMO_lamp towards XR_DEMO_horn.
+endif::XR_DEMO_lamp[]
+endif::XR_DEMO_horn[]
